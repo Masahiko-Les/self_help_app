@@ -302,7 +302,7 @@ function LetterEditor({ id }: { id?: string }) {
   const [draft, setDraft] = useState<Omit<Letter, "id">>(() => ({
     title: existing?.title ?? "",
     body: existing?.body ?? "",
-    sender: existing?.sender ?? "心が穏やかな私より",
+    sender: existing?.sender ?? "過去の自分より",
     date: existing?.date ?? today(),
   }));
   const [confirming, setConfirming] = useState(false);

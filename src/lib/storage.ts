@@ -52,7 +52,7 @@ export function createDefaultData(): AppData {
         id: SAMPLE_LETTER_ID,
         title: "過去の私からの手紙",
         body: "今はとても苦しいと思う。\n\nでも、前にも少し楽になれた日があった。\n\n今日は結論を出さなくていい。\n\nまずは少し休もう。",
-        sender: "心が穏やかな私より",
+        sender: "過去の自分より",
         date,
         sample: true,
       },
@@ -70,7 +70,7 @@ export function createDefaultData(): AppData {
       words: [
         sampleEntry("sample-words", {
           text: "今日は結論を出さなくていい。",
-          author: "心が穏やかな私",
+          author: "過去の自分",
           source: "",
           why: "苦しい時ほど、急いで決めなくていいと思い出せるから。",
         }),
