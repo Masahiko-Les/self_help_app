@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 死にたい時の自助アプリ
 
-## Getting Started
+心が穏やかな時の自分が、苦しんでいる未来の自分を助けるための Web アプリです。
+心が穏やかな時に「生きるための知恵」を書きためておき、苦しい時にそれを読み返せるようにします。
 
-First, run the development server:
+> このアプリは医療や専門的な支援の代わりになるものではありません。
+> 利用者を見守ったり、自動で救助を要請したりする機能はありません。
+> 命の危険が迫っている時は 119 に電話してください。
+
+## 主な機能
+
+| 画面 | 内容 |
+| --- | --- |
+| 手紙（トップ） | 起動するとすぐに過去の自分からの手紙を表示。スワイプ・矢印で切り替えるカルーセル（自動スライドなし）。対処法・言葉・相談先へのボタン |
+| 自助辞典 | 「死にたい気持ち」「気持ちを落ち着かせる対処法」「心に響いた言葉」「過去に救われた体験」の4項目。登録・閲覧・編集・削除・お気に入り（優先表示）・件数表示 |
+| 設定 | 手紙の作成・編集・削除・並べ替え・起動時に表示する手紙の指定、文字サイズ、頼れる人・相談先の登録、JSON バックアップ（書き出し・読み込み）、全データ削除 |
+| 相談先 | 119 への発信、自分で登録した頼れる人・医療機関・安全な場所・安全のための行動、公的な相談窓口（電話・SNS） |
+
+相談先の画面は、手紙や辞典が未登録の状態でも利用できます。
+
+## 技術構成
+
+- Next.js 16（App Router、`output: "export"` による完全な静的サイト）
+- TypeScript
+- Tailwind CSS 4
+- Lucide React（アイコン）
+- Noto Serif JP（`next/font` でビルド時に取得し、アプリと同じオリジンから配信）
+- localStorage による端末内保存
+- Service Worker による PWA・オフライン対応
+- Playwright（スクリーンショットと動作確認のスクリプト）
+
+ログイン、外部データベース、外部 AI API、解析ツールは使用していません。入力されたデータが外部サーバーに送信されることはありません。
+
+### 画面の切り替えについて
+
+すべての画面は 1 枚の HTML（`/`）の中で、URL のハッシュ（`#/dictionary`、`#/settings` など）によって切り替えています。
+この方式により、Service Worker がキャッシュした 1 枚のページだけで全画面が動くため、オフラインでも確実に開けます。
+ブラウザの「戻る」操作もそのまま使えます。
+
+## 開発環境の起動
+
+Node.js 20 以上が必要です。
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで <http://localhost:3000> を開きます。スマートフォンの画面幅（390px 前後）で確認してください。
+開発サーバーでは Service Worker は登録されません。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 主なコマンド
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| コマンド | 内容 |
+| --- | --- |
+| `npm run dev` | 開発サーバー |
+| `npm run build` | 本番ビルド（`out/` に静的ファイルと `sw.js` を出力） |
+| `npm start` | `out/` をローカルで配信（PWA・オフラインの確認用） |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript の検査 |
+| `npm run e2e` | 動作確認（ビルド後に実行。手紙・辞典・相談先・バックアップ・オフラインを自動で確認） |
+| `npm run screenshots` | 主要画面のスクリーンショットを `screenshots/` に保存（ビルド後に実行。`WIDTHS=375,390,430` で幅を指定可） |
+| `npm run icons` | `public/icons/icon.svg` から PNG アイコンを生成 |
 
-## Learn More
+Playwright を初めて使う場合は `npx playwright install chromium` を実行してください。
 
-To learn more about Next.js, take a look at the following resources:
+## データの保存方法
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 手紙、自助辞典、頼れる人・相談先、表示設定は、ブラウザの localStorage にキー `self-help-app:data:v1` で JSON として保存されます（`src/lib/storage.ts`）。
+- アプリを閉じてもデータは保持されますが、ブラウザのデータ削除、プライベートブラウズ、機種変更などで消えることがあります。設定画面の「バックアップを書き出す」で JSON ファイルを保存しておけます。
+- バックアップの読み込み時には内容を検証し、確認ダイアログのあとで現在のデータを置き換えます。
+- localStorage は暗号化された安全な保管庫ではありません。共有端末での利用には注意が必要です（設定画面にも明記しています）。
+- バックアップファイルには個人的な情報が含まれます。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## オフライン対応（PWA）
 
-## Deploy on Vercel
+- `npm run build` は `next build` のあとに `scripts/generate-sw.mjs` を実行し、`out/` のファイル一覧からキャッシュする `sw.js` を生成します。
+- 一度開けば、通信がなくても全画面を利用できます。フォントは文字ごとに分割されたファイルを、使われた分だけキャッシュします（未取得の文字は端末の明朝体で表示されます）。
+- `public/manifest.webmanifest` とアイコンにより、ホーム画面に追加して単独のアプリとして起動できます（iPhone は Safari の共有メニュー →「ホーム画面に追加」）。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Vercel へのデプロイ
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. このリポジトリを GitHub に push します。
+2. [Vercel](https://vercel.com/) で「Add New… → Project」を選び、リポジトリをインポートします。
+3. Framework Preset は「Next.js」のままで構いません。Build Command は `npm run build`（既定値）です。`output: "export"` のため、Vercel は `out/` を静的サイトとして配信します。
+4. 「Deploy」を押すと公開されます。
+
+CLI を使う場合：
+
+```bash
+npm i -g vercel
+vercel        # プレビュー
+vercel --prod # 本番
+```
+
+`out/` は静的ファイルのみなので、Vercel 以外の静的ホスティングでも配信できます（`sw.js` がキャッシュされすぎないよう、HTML と `sw.js` は短いキャッシュ期間で配信してください）。
+
+## 相談窓口の情報
+
+`src/lib/hotlines.ts` にまとめています。厚生労働省「[まもろうよ こころ](https://www.mhlw.go.jp/mamorouyokokoro/)」の電話相談・SNS 相談のページをもとに、2026年12月13日に確認しました。
+番号や受付時間は変わることがあるため、定期的に公式情報と照合してください。
+
+## ディレクトリ構成
+
+```
+src/
+  app/            layout（フォント・メタデータ）、globals.css（デザインの基本）、page.tsx
+  components/
+    App.tsx       画面の切り替え・下部ナビ・Service Worker の登録
+    ui.tsx        夜空・三日月・ボタン・見出し・入力欄・確認ダイアログなど共通部品
+    screens/      手紙・自助辞典・設定・相談先の各画面
+  lib/
+    types.ts      データの型
+    categories.ts 自助辞典4項目の定義（入力項目・説明・例）
+    storage.ts    localStorage の読み書き・検証・バックアップ
+    store.tsx     アプリ全体のデータ（React Context）
+    router.ts     ハッシュによる画面切り替え
+    hotlines.ts   公的な相談窓口
+scripts/          Service Worker 生成・アイコン生成・スクリーンショット・動作確認
+public/           manifest、アイコン
+```
+
+## 今後の検討事項
+
+将来、本人の明確な同意のもとで、自助辞典に蓄積した知恵を匿名で共有する互助機能を検討しています（初期版では実装していません）。
