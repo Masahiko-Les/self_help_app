@@ -58,6 +58,28 @@ await page.locator(".letter-track").evaluate((el) => el.scrollBy({ left: el.clie
 await page.getByText("手紙 3 / 3").waitFor();
 step("横スクロール（スワイプ）で切り替え");
 
+// 手紙をタップすると全画面表示
+await page.waitForTimeout(400);
+await page.getByRole("button", { name: "「三通目」を全画面で読む" }).click();
+const dialog = page.getByRole("dialog", { name: "三通目" });
+await dialog.waitFor();
+assert.ok(page.url().includes("#/letter/"));
+await page.waitForTimeout(500);
+await page.screenshot({ path: path.join(shots, "e2e_fullscreen.png") });
+await page.getByRole("button", { name: "閉じる" }).click();
+await dialog.waitFor({ state: "hidden" });
+await page.getByText("手紙 3 / 3").waitFor();
+await page.getByRole("button", { name: "「三通目」を全画面で読む" }).click();
+await dialog.waitFor();
+await page.goBack();
+await dialog.waitFor({ state: "hidden" });
+await page.getByText("手紙 3 / 3").waitFor();
+// 隣の手紙を押した時は、その手紙へ移動するだけ
+await page.locator('[aria-label="「二通目」を全画面で読む"]').click({ position: { x: 5, y: 100 }, force: true });
+await page.getByText("手紙 2 / 3").waitFor();
+assert.equal(await page.getByRole("dialog").count(), 0);
+step("タップで全画面表示・閉じる／戻るで元の手紙に戻る・隣の手紙は切り替えのみ");
+
 // 長い手紙が縦スクロールでき、相談ボタンが画面内にある
 const helpBox = await page.getByRole("link", { name: "今すぐ人の助けを借りる" }).boundingBox();
 assert.ok(helpBox && helpBox.y + helpBox.height <= 844 - 64, "相談ボタンが画面内");

@@ -1,16 +1,33 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Heart, LifeBuoy, PenLine, Sprout } from "lucide-react";
+import { ChevronLeft, ChevronRight, Heart, LifeBuoy, Maximize2, PenLine, Sprout, X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BigLinkButton, Moon } from "@/components/ui";
-import { href } from "@/lib/router";
+import { href, navigate } from "@/lib/router";
 import { formatDate } from "@/lib/storage";
 import { useStore } from "@/lib/store";
 import type { Letter } from "@/lib/types";
 
 const GAP = 10;
 
-export function LetterScreen() {
+// アプリ内で全画面を開いた時だけ「戻る」で閉じる（URLから直接開いた時はトップへ）
+let openedInApp = false;
+
+function openLetter(id: string) {
+  openedInApp = true;
+  navigate(`/letter/${encodeURIComponent(id)}`);
+}
+
+function closeLetter() {
+  if (openedInApp) {
+    openedInApp = false;
+    window.history.back();
+  } else {
+    navigate("/", { replace: true });
+  }
+}
+
+export function LetterScreen({ openId }: { openId?: string }) {
   const { data, ready } = useStore();
   const letters = data.letters;
   const trackRef = useRef<HTMLDivElement>(null);
@@ -36,11 +53,12 @@ export function LetterScreen() {
   useLayoutEffect(() => {
     if (!ready || positioned.current || letters.length === 0) return;
     positioned.current = true;
-    const start = Math.max(0, letters.findIndex((l) => l.id === data.settings.startLetterId));
+    const startId = openId ?? data.settings.startLetterId;
+    const start = Math.max(0, letters.findIndex((l) => l.id === startId));
      
     setIndex(start);
     scrollToIndex(start, false);
-  }, [ready, letters, data.settings.startLetterId, scrollToIndex]);
+  }, [ready, letters, data.settings.startLetterId, openId, scrollToIndex]);
 
   // 手紙が削除されて範囲外になった場合
   useEffect(() => {
@@ -65,8 +83,11 @@ export function LetterScreen() {
   };
 
   const total = letters.length;
+  const openLetterData = openId ? letters.find((l) => l.id === openId) : undefined;
 
   return (
+    <>
+    {openLetterData && <FullscreenLetter letter={openLetterData} />}
     <div
       className="mx-auto flex h-[100dvh] max-w-[520px] flex-col overflow-y-auto"
       style={{ paddingBottom: "calc(var(--nav-h) + var(--safe-bottom))" }}
@@ -139,7 +160,19 @@ export function LetterScreen() {
                   transform: i === index ? "none" : "scale(0.965)",
                 }}
               >
-                <LetterCard letter={letter} />
+                <LetterCard
+                  letter={letter}
+                  active={i === index}
+                  onOpen={() => {
+                    // 隣の手紙を押した時は、その手紙へ移動するだけ
+                    if (i !== index) {
+                      setIndex(i);
+                      scrollToIndex(i);
+                    } else {
+                      openLetter(letter.id);
+                    }
+                  }}
+                />
               </div>
             ))}
             <div aria-hidden className="shrink-0" style={{ width: `calc(7% - ${GAP}px)` }} />
@@ -167,24 +200,102 @@ export function LetterScreen() {
 
       {/* 5〜7. ボタン */}
       <div className="mt-3 flex shrink-0 flex-col gap-[11px] px-[7%] pb-4">
-        <BigLinkButton to="/dictionary/coping" icon={Sprout}>
-          私を助けてくれた対処法
-        </BigLinkButton>
         <BigLinkButton to="/dictionary/words" icon={Heart}>
           私を支えてくれた言葉
+        </BigLinkButton>
+        <BigLinkButton to="/dictionary/coping" icon={Sprout}>
+          私を助けてくれた対処法
         </BigLinkButton>
         <BigLinkButton to="/help" icon={LifeBuoy} tone="rose">
           今すぐ人の助けを借りる
         </BigLinkButton>
       </div>
     </div>
+    </>
   );
 }
 
-function LetterCard({ letter }: { letter: Letter }) {
+function LetterCard({ letter, active, onOpen }: { letter: Letter; active: boolean; onOpen: () => void }) {
   return (
-    <article className="parchment flex w-full flex-col overflow-hidden">
-      <div className="parchment-scroll parchment-fade h-full overflow-y-auto overscroll-contain px-[26px] pt-7 pb-8">
+    <article
+      role="button"
+      tabIndex={active ? 0 : -1}
+      aria-label={`「${letter.title || "無題の手紙"}」を全画面で読む`}
+      onClick={(e) => {
+        // 手紙の中のリンク（サンプルの「設定」など）はそのまま動かす
+        if ((e.target as HTMLElement).closest("a")) return;
+        onOpen();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      className="parchment relative flex w-full cursor-pointer flex-col overflow-hidden"
+    >
+      <Maximize2 size={15} strokeWidth={1.6} aria-hidden className="absolute top-3 right-3 z-10 text-ink/35" />
+      <LetterContent letter={letter} scrollClass="parchment-fade px-[26px] pt-7 pb-8" />
+    </article>
+  );
+}
+
+function FullscreenLetter({ letter }: { letter: Letter }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeLetter();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={letter.title || "手紙"}
+      className="fade-in fixed inset-0 z-50 flex flex-col bg-night-deep"
+      style={{
+        paddingTop: "calc(var(--safe-top) + 10px)",
+        paddingBottom: "calc(var(--safe-bottom) + 14px)",
+      }}
+    >
+      <div className="mx-auto flex w-full max-w-[640px] shrink-0 items-center justify-between px-4 pb-3">
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={closeLetter}
+          className="flex h-11 items-center gap-1.5 rounded-full pr-3 pl-1 text-[15px] text-mist"
+        >
+          <X size={22} strokeWidth={1.6} aria-hidden />
+          閉じる
+        </button>
+        <a
+          href={href("/help")}
+          className="rose-button flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] text-ivory"
+        >
+          <LifeBuoy size={16} strokeWidth={1.7} aria-hidden />
+          相談先
+        </a>
+      </div>
+      <article className="parchment mx-auto flex min-h-0 w-[calc(100%-32px)] max-w-[608px] flex-1 flex-col overflow-hidden">
+        <LetterContent letter={letter} scrollClass="px-7 pt-9 pb-10" />
+      </article>
+    </div>
+  );
+}
+
+function LetterContent({ letter, scrollClass }: { letter: Letter; scrollClass: string }) {
+  return (
+      <div className={`parchment-scroll h-full overflow-y-auto overscroll-contain ${scrollClass}`}>
         {letter.sample && (
           <p className="mb-2 text-center text-[12px] tracking-[0.2em] text-ink/55">― サンプル ―</p>
         )}
@@ -205,7 +316,6 @@ function LetterCard({ letter }: { letter: Letter }) {
           </p>
         )}
       </div>
-    </article>
   );
 }
 

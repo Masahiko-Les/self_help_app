@@ -47,7 +47,7 @@ function Shell() {
   if (top === "dictionary") screen = <DictionaryScreen route={route} />;
   else if (top === "settings") screen = <SettingsScreen route={route} />;
   else if (top === "help") screen = <HelpScreen />;
-  else screen = <LetterScreen />;
+  else screen = <LetterScreen openId={top === "letter" ? route[1] : undefined} />;
 
   return (
     <>
@@ -56,7 +56,7 @@ function Shell() {
           保存できませんでした。端末の空き容量やブラウザの設定（プライベートモードなど）をご確認ください。
         </div>
       )}
-      {top === "" ? (
+      {top === "" || top === "letter" ? (
         <main>{screen}</main>
       ) : (
         <main
