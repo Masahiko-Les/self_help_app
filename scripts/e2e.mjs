@@ -76,7 +76,7 @@ await page.getByText("手紙 2 / 3").waitFor();
 assert.equal(await page.locator("article.parchment h2").nth(1).textContent(), "三通目");
 step("並べ替え・起動時の手紙・再読み込み後もデータ保持");
 
-// 辞典：登録・お気に入り・編集・削除
+// 自助メモ：登録・お気に入り・編集・削除
 await nav("/dictionary/coping/new");
 await page.getByRole("button", { name: "散歩" }).click();
 await page.getByLabel("具体的な内容").fill("近所の川沿いを15分歩く");
@@ -95,7 +95,17 @@ await page.getByText("夕方の散歩").first().waitFor();
 await page.getByRole("button", { name: "削除" }).click();
 await page.getByRole("button", { name: "削除する" }).click();
 await page.getByText("登録 1 件").waitFor();
-step("辞典の登録・お気に入り優先・編集・削除");
+step("自助メモの登録・お気に入り優先・編集・削除");
+
+// できたことメモ
+await nav("/dictionary/accomplishments/new");
+await page.getByRole("button", { name: "朝、起きられた" }).click();
+await page.getByLabel("自分にかけたい言葉・感じたこと").fill("よくがんばった");
+await page.getByRole("button", { name: "保存する" }).click();
+await page.getByText("よくがんばった").waitFor();
+await nav("/dictionary");
+await page.getByText("できたことメモ").waitFor();
+step("できたことメモの登録");
 
 // 相談先の登録
 await nav("/settings/contacts");

@@ -95,7 +95,7 @@ export function BigLinkButton({
 
 const NAV_ITEMS: { key: string; to: string; label: string; icon: LucideIcon }[] = [
   { key: "letters", to: "/", label: "手紙", icon: Mail },
-  { key: "dictionary", to: "/dictionary", label: "自助辞典", icon: BookOpen },
+  { key: "dictionary", to: "/dictionary", label: "自助メモ", icon: BookOpen },
   { key: "settings", to: "/settings", label: "設定", icon: Settings },
 ];
 

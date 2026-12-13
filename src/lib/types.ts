@@ -1,4 +1,4 @@
-export type CategoryKey = "feelings" | "coping" | "words" | "experiences";
+export type CategoryKey = "feelings" | "coping" | "words" | "experiences" | "accomplishments";
 
 export interface Letter {
   id: string;

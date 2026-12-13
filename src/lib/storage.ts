@@ -75,6 +75,7 @@ export function createDefaultData(): AppData {
           why: "苦しい時ほど、急いで決めなくていいと思い出せるから。",
         }),
       ],
+      accomplishments: [],
       experiences: [
         sampleEntry("sample-experience", {
           title: "ランニングで心が穏やかになった日",

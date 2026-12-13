@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   Pencil,
   Plus,
+  Sparkles,
   Sprout,
   Star,
   Sunrise,
@@ -33,6 +34,7 @@ export const CATEGORY_ICONS: Record<CategoryKey, LucideIcon> = {
   coping: Sprout,
   words: Heart,
   experiences: Sunrise,
+  accomplishments: Sparkles,
 };
 
 export function DictionaryScreen({ route }: { route: string[] }) {
@@ -45,13 +47,13 @@ export function DictionaryScreen({ route }: { route: string[] }) {
   return <CategoryList cat={cat} />;
 }
 
-/* ---------- 辞典トップ ---------- */
+/* ---------- 自助メモのトップ ---------- */
 
 function DictionaryHome() {
   const { data } = useStore();
   return (
     <>
-      <PageHeader title="自助辞典" />
+      <PageHeader title="自助メモ" />
       <div className="px-5">
         <p className="mb-6 text-[14.5px] leading-7 text-mist">
           心が穏やかな時の自分が、未来の自分のために残しておく知恵の場所です。
@@ -104,7 +106,7 @@ function CategoryList({ cat }: { cat: CategoryDef }) {
 
   return (
     <>
-      <PageHeader title={cat.name} back="/dictionary" backLabel="自助辞典" />
+      <PageHeader title={cat.name} back="/dictionary" backLabel="自助メモ" />
       <div className="px-5">
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="flex items-center gap-2 text-[14px] text-mist">

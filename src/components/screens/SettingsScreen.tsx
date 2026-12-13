@@ -70,7 +70,7 @@ function SettingsHome() {
           </LinkButton>
         </Section>
 
-        <Section title="文字の大きさ" description="手紙や辞典の文章の大きさを変えられます。">
+        <Section title="文字の大きさ" description="手紙やメモの文章の大きさを変えられます。">
           <div role="radiogroup" aria-label="文字の大きさ" className="night-panel grid grid-cols-4 gap-1 rounded-[14px] p-1">
             {FONT_OPTIONS.map((o) => {
               const on = data.settings.fontScale === o.value;
@@ -192,7 +192,7 @@ function DataManagement() {
             今この端末にあるデータは、読み込むバックアップの内容に置き換わります。
             {pending && (
               <span className="mt-2 block text-[14px] text-mist">
-                手紙 {pending.letters.length}通・辞典{" "}
+                手紙 {pending.letters.length}通・メモ{" "}
                 {Object.values(pending.dictionary).reduce((n, l) => n + l.length, 0)}件
               </span>
             )}
@@ -209,7 +209,7 @@ function DataManagement() {
       <ConfirmDialog
         open={confirmReset}
         title="すべてのデータを削除しますか？"
-        message="手紙、自助辞典、頼れる人・相談先、表示設定がこの端末から削除されます。元に戻すことはできません。必要であれば、先にバックアップを書き出してください。"
+        message="手紙、自助メモ、頼れる人・相談先、表示設定がこの端末から削除されます。元に戻すことはできません。必要であれば、先にバックアップを書き出してください。"
         confirmLabel="すべて削除する"
         danger
         onCancel={() => setConfirmReset(false)}

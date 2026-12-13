@@ -95,6 +95,29 @@ export const CATEGORIES: CategoryDef[] = [
       { key: "change", label: "気持ちがどのように変化したか", multiline: true },
     ],
   },
+  {
+    key: "accomplishments",
+    name: "できたことメモ",
+    short: "できたこと",
+    description: "小さなできたことを書き溜めて、自分を認める場所",
+    titleField: "what",
+    previewField: "feeling",
+    dateLabel: "日付",
+    note: "どんなに小さなことでも大丈夫です。「起きられた」「ご飯を食べた」も立派なできたことです。",
+    examples: [
+      "朝、起きられた",
+      "ご飯を食べた",
+      "お風呂に入った",
+      "外に出られた",
+      "人にあいさつできた",
+      "休むことを選べた",
+    ],
+    fields: [
+      { key: "what", label: "できたこと", placeholder: "例：朝、起きられた" },
+      { key: "situation", label: "その時の状況", multiline: true },
+      { key: "feeling", label: "自分にかけたい言葉・感じたこと", multiline: true },
+    ],
+  },
 ];
 
 export function getCategory(key: string): CategoryDef | undefined {

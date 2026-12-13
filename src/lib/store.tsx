@@ -176,7 +176,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setData({
       version: 1,
       letters: [],
-      dictionary: { feelings: [], coping: [], words: [], experiences: [] },
+      dictionary: { feelings: [], coping: [], words: [], experiences: [], accomplishments: [] },
       contacts: { people: [], medical: [], safePlaces: "", safetyActions: "" },
       settings: { fontScale: "md", startLetterId: null },
     });
